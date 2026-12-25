@@ -63,7 +63,7 @@ firebase deploy
 
 ## 月次タスク：活動予定の更新
 
-毎月、活動予定を更新するときは **必ず以下3点をセットで実施** する。
+毎月、活動予定を更新するときは **必ず以下4点をセットで実施** する。
 
 ### 1. 活動予定データの更新
 
@@ -73,7 +73,7 @@ firebase deploy
 
 - `public/index.html` の活動予定テーブル（`#schedule-tab` 内の `tbody`）を CSV に合わせて更新する
 
-### 3. Instagram投稿用画像の生成
+### 3. Instagram投稿用画像の生成（縦長 1080×1350）
 
 Instagram フィードに投稿するための画像を作成する。
 
@@ -87,6 +87,8 @@ Instagram フィードに投稿するための画像を作成する。
 - 直近の `development/YYYY_MM_schedule.html` をベースにコピーして使う
 - レイアウト構造（ヘッダー → スケジュールカード → インフォボックス → フッター）は変えない
 - フォントサイズ・余白・要素配置も基本的に維持する
+- ただし **土曜が5回ある月** は4行想定のままだと縦にあふれるので、`.date-row` の
+  `padding` と `.day-circle` のサイズ、各ブロックの `margin` を少しずつ詰めて収める
 
 **毎月変えるところ（飽き対策）**
 
@@ -125,6 +127,39 @@ Instagram フィードに投稿するための画像を作成する。
 
 - 画像サイズは Instagram 縦長フィード推奨の **1080×1350px**
 - Google Fonts（Mochiy Pop One / Kiwi Maru）を CDN から読み込むため `--virtual-time-budget` を指定する
+- Edge が **終了コード0のまま PNG を出力しない** ことがある。その場合は PowerShell から
+  `Start-Process <edge> -ArgumentList @(...) -Wait` で起動すると安定する
+
+### 4. X（Twitter）投稿用画像の生成（横長 1600×900）
+
+X のタイムラインでは画像が **16:9 で表示され、縦長画像は上下が見切れる**。
+そのため Instagram 用とは別に、横長レイアウトの画像を作成する。
+
+**ファイル命名規則**
+
+- HTML: `development/YYYY_MM_schedule_x.html`（例：`2026_10_schedule_x.html`）
+- PNG:  `development/YYYY_MM_schedule_x.png`（例：`2026_10_schedule_x.png`）
+
+**レイアウト**
+
+- 直近の `development/YYYY_MM_schedule_x.html` をベースにコピーして使う
+- 2カラム構成にする
+  - **左**：月バッジ → タイトル → サブタイトル → インフォボックス → フッター
+  - **右**：スケジュールカード
+- 配色・チャーム・「みんな来てね！」のひとことは、その月の Instagram 版と揃える
+- 背景装飾の絵文字は **外周と上下の帯だけ** に配置し、タイトルやスケジュールカードに重ねない
+
+**生成コマンド（Windows / ヘッドレス Edge）**
+
+```bash
+"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+  --headless --disable-gpu --hide-scrollbars \
+  --window-size=1600,900 --virtual-time-budget=8000 \
+  --screenshot="c:/Users/つぐとし/terakoya-web/development/YYYY_MM_schedule_x.png" \
+  "file:///c:/Users/つぐとし/terakoya-web/development/YYYY_MM_schedule_x.html"
+```
+
+- 画像サイズは X の推奨アスペクト比 16:9 に合わせた **1600×900px**
 
 ## 注意事項
 
